@@ -39,7 +39,7 @@ footer{border-top:1px solid var(--border);margin-top:18px;padding-top:12px;color
 <footer><div class="line"><span>虚构数据 · 演示日期 2026.12.19</span><button class="ghost" onclick="show(5)">实机截图 ↗</button></div></footer>
 <nav></nav><div id="toast"></div>
 <script>
-const main=document.querySelector('main'),names=['入库','仓库','出库','更多'],codes=['receive','warehouse','issue'],
+const main=document.querySelector('main'),names=['入库','仓库','出库'],codes=['receive','warehouse','issue'],
 ids=['A-01','B-02','C-03','D-04'],dates=['2026.12.12','2027.01.06','2027.04.18','2027.06.30'],
 demoDay=new Date(2026,11,19),expiry=dates.map(d=>{let p=d.split('.');return new Date(+p[0],+p[1]-1,+p[2])}),
 daysLeft=i=>Math.round((expiry[i]-demoDay)/864e5),expired=i=>daysLeft(i)<0,
