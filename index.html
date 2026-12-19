@@ -18,7 +18,7 @@ main{padding:6px 0}h1{font-size:24px;margin:6px 0}h2{font-size:16px;margin:0}.mu
 .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0;scrollbar-width:none}.chips button{flex:none;border-radius:999px;padding:7px 14px;font-size:13px}
 .chips button.on{background:rgb(119 134 255/.16);border-color:var(--indigo);color:var(--accent)}
 .batch{width:100%;text-align:left;margin-top:8px;background:var(--card)}.batch.on{border-color:var(--indigo);background:var(--hover)}
-select,input[type=search]{width:100%;background:var(--elev);border:1px solid var(--border2);border-radius:10px;padding:10px 12px;margin-top:8px}
+select,input[type=search]{font-size:16px;width:100%;background:var(--elev);border:1px solid var(--border2);border-radius:10px;padding:10px 12px;margin-top:8px}
 details{border:1px solid var(--border);background:var(--card);border-radius:14px;padding:12px 14px;margin:10px 0}summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
 nav{position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:auto;display:flex;gap:6px;background:#10111df2;border-top:1px solid var(--border);padding:8px 12px calc(8px + env(safe-area-inset-bottom));z-index:5}
 nav button{flex:1;border:none;background:none;color:var(--muted);font-size:13px;padding:9px 0;border-radius:10px}
@@ -51,7 +51,7 @@ function row(a,b){return '<div class="line"><span class="muted">'+a+'</span><spa
 function toast(msg,tone){let t=document.getElementById('toast');t.innerHTML='<div class="toast '+tone+'" role="status">'+msg+'</div>';clearTimeout(t._h);t._h=setTimeout(()=>t.innerHTML='',3200)}
 function stats(){let total=qty.reduce((a,b)=>a+b),usable=qty.reduce((a,q,i)=>a+(expired(i)?0:q),0);
 return '<div class="grid"><div class="card"><small class="muted">可用库存</small><b>'+usable+' 瓶</b>'+(usable<20?'<span class="pill warn">低库存 · 安全线 20</span>':'<span class="pill ok">库存充足</span>')+'</div><div class="card"><small class="muted">账面库存（含过期）</small><b>'+total+' 瓶</b><span class="muted">RM-026 / 100 mg/L</span></div></div>'}
-function show(n){
+function show(n,keep){
 document.querySelector('nav').innerHTML=names.map((x,i)=>'<button class="'+(n===i+1?'on':'')+'" onclick="show('+(i+1)+')">'+x+'</button>').join('');
 let c='';
 if(n===0)c=`<div class="hero"><span class="muted">RMMS / 产品体验</span><h1>哪一批标液<br>今天还能用？</h1>
@@ -70,9 +70,9 @@ if(n===2){let list=qty.map((q,i)=>({q,i})).filter(({i})=>{
  if(query&&!(ids[i]+dates[i]).toLowerCase().includes(query.toLowerCase()))return false;
  return true});
  c='<span class="muted">标准物质仓库</span><h1>气相检定标液</h1>'+stats()
- +'<input type="search" placeholder="搜索批号 / 有效期" value="'+query+'" oninput="query=this.value;show(2);let el=document.querySelector(\'input[type=search]\');el.focus();el.setSelectionRange(el.value.length,el.value.length)">'
+ +'<input type="search" placeholder="搜索批号 / 有效期" value="'+query.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')+'" oninput="query=this.value;show(2,1);let el=document.querySelector(\'input[type=search]\');el.focus();el.setSelectionRange(el.value.length,el.value.length)">'
  +'<div class="chips">'+[['all','全部批次'],['warn','临期'],['bad','已过期']].map(([k,v])=>'<button class="'+(filter===k?'on':'')+'" onclick="filter=\''+k+'\';show(2)">'+v+'</button>').join('')+'</div>'
- +(list.length?list.map(({q,i})=>'<details><summary><div class="line"><b>'+ids[i]+'　'+q+' 瓶</b>'+pill(i)+'</div></summary><p class="muted">有效期至 '+dates[i]+'（剩余 '+daysLeft(i)+' 天）<br>证书 RM-'+ids[i]+' · A 区 01 柜 · 实物条码 '+ids[i]+'</p><button onclick="sel='+i+';show(3)">尝试领用</button></details>').join(''):'<div class="card muted">没有符合筛选的批次</div>')
+ +(list.length?list.map(({q,i})=>'<details><summary><div class="line"><b>'+ids[i]+'　'+q+' 瓶</b>'+pill(i)+'</div></summary><p class="muted">有效期至 '+dates[i]+'（'+(expired(i)?'已过期 '+(-daysLeft(i))+' 天':'剩余 '+daysLeft(i)+' 天')+'）<br>证书 RM-'+ids[i]+' · A 区 01 柜 · 实物条码 '+ids[i]+'</p><button onclick="sel='+i+';show(3)">尝试领用</button></details>').join(''):'<div class="card muted">没有符合筛选的批次</div>')
  +'<div class="card"><h2>库存流水</h2><p class="muted">'+(log.join('<br>')||'暂无出入库记录')+'</p></div>'}
 if(n===3)c='<span class="muted">检定出库</span><h1>选择实物批次</h1>'+stats()
  +'<label class="muted">关联检定任务<select onchange="task=this.value"><option'+(task==='JD-001'?' selected':'')+'>JD-001</option><option'+(task==='JD-002'?' selected':'')+'>JD-002</option></select></label>'
@@ -85,7 +85,7 @@ if(n===4)c='<span class="muted">业务模块</span><h1>更多功能</h1><p class
  +'<button class="cta" onclick="show(5)">看 v1.1.1 实机截图</button>';
 if(n===5)c='<span class="muted">RMMS v1.1.1</span><h1>实机截图</h1><p class="muted">点击图片查看原图。截图中的样例库存独立于本次模拟操作。</p>'
  +names.slice(0,3).map((x,i)=>'<div class="card"><h2>'+x+'</h2>'+[390,1440].map(w=>'<a href="'+codes[i]+w+'.png">'+(w===390?'手机端':'电脑端')+' ↗<img loading="lazy" alt="'+x+'实机截图" src="'+codes[i]+w+'.png" style="max-height:55vh;object-fit:contain"></a>').join('')+'</div>').join('');
-main.innerHTML=c;window.scrollTo(0,0);
+main.innerHTML=c;if(!keep)window.scrollTo(0,0);
 }
 function receive(){if(qty.length===3){qty.push(4);log.unshift('D-04　验收入库 +4 瓶');toast('D-04 已验收入库 4 瓶','ok')}show(1)}
 function issue(){if(expired(sel)){toast(ids[sel]+' 已过期，禁止出库。库存未变。','bad');return}
