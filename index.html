@@ -70,7 +70,7 @@ if(n===2){let list=qty.map((q,i)=>({q,i})).filter(({i})=>{
  if(query&&!(ids[i]+dates[i]).toLowerCase().includes(query.toLowerCase()))return false;
  return true});
  c='<span class="muted">标准物质仓库</span><h1>气相检定标液</h1>'+stats()
- +'<input type="search" placeholder="搜索批号 / 有效期" value="'+query.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')+'" oninput="query=this.value;show(2,1);let el=document.querySelector(\'input[type=search]\');el.focus();el.setSelectionRange(el.value.length,el.value.length)">'
+ +'<input type="search" placeholder="搜索批号 / 有效期" value="'+query.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'" oninput="query=this.value;show(2,1);let el=document.querySelector(\'input[type=search]\');el.focus();el.setSelectionRange(el.value.length,el.value.length)">'
  +'<div class="chips">'+[['all','全部批次'],['warn','临期'],['bad','已过期']].map(([k,v])=>'<button class="'+(filter===k?'on':'')+'" onclick="filter=\''+k+'\';show(2)">'+v+'</button>').join('')+'</div>'
  +(list.length?list.map(({q,i})=>'<details><summary><div class="line"><b>'+ids[i]+'　'+q+' 瓶</b>'+pill(i)+'</div></summary><p class="muted">有效期至 '+dates[i]+'（'+(expired(i)?'已过期 '+(-daysLeft(i))+' 天':'剩余 '+daysLeft(i)+' 天')+'）<br>证书 RM-'+ids[i]+' · A 区 01 柜 · 实物条码 '+ids[i]+'</p><button onclick="sel='+i+';show(3)">尝试领用</button></details>').join(''):'<div class="card muted">没有符合筛选的批次</div>')
  +'<div class="card"><h2>库存流水</h2><p class="muted">'+(log.join('<br>')||'暂无出入库记录')+'</p></div>'}
