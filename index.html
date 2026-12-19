@@ -45,8 +45,8 @@ demoDay=new Date(2026,11,19),expiry=dates.map(d=>{let p=d.split('.');return new 
 daysLeft=i=>Math.round((expiry[i]-demoDay)/864e5),expired=i=>daysLeft(i)<0,
 pill=i=>expired(i)?'<span class="pill bad">已过期禁出</span>':daysLeft(i)<=30?'<span class="pill warn">临期 · '+daysLeft(i)+' 天</span>':'<span class="pill ok">正常</span>',
 mods=[['01','工作台'],['02','标准物质管理'],['03','检定项目管理'],['04','库存与使用管理'],['05','智能预警中心'],['06','采购管理'],['07','档案与追溯'],['08','AI 智能助手'],['09','系统管理']];
-let qty,log,sel,task,filter,query;
-function reset(){qty=[2,6,14];log=[];sel=0;task='JD-001';filter='all';query='';show(0)}
+let qty,log,sel,task,filter,query,mod=-1;
+function reset(){qty=[2,6,14];log=[];sel=0;task='JD-001';filter='all';query='';mod=-1;show(0)}
 function row(a,b){return '<div class="line"><span class="muted">'+a+'</span><span>'+b+'</span></div>'}
 function toast(msg,tone){let t=document.getElementById('toast');t.innerHTML='<div class="toast '+tone+'" role="status">'+msg+'</div>';clearTimeout(t._h);t._h=setTimeout(()=>t.innerHTML='',3200)}
 function stats(){let total=qty.reduce((a,b)=>a+b),usable=qty.reduce((a,q,i)=>a+(expired(i)?0:q),0);
@@ -79,10 +79,21 @@ if(n===3)c='<span class="muted">检定出库</span><h1>选择实物批次</h1>'+
  +qty.map((q,i)=>'<button class="batch '+(sel===i?'on':'')+'" onclick="sel='+i+';show(3)"><div class="line"><b>'+ids[i]+'　'+q+' 瓶</b>'+pill(i)+'</div><small class="muted">有效期至 '+dates[i]+' · A 区 01 柜</small></button>').join('')
  +'<button class="cta" onclick="issue()">领用 '+ids[sel]+'　1 瓶</button>'
  +'<div class="card"><h2>最近出库</h2><p class="muted">'+(log.filter(x=>x.includes('领用')).join('<br>')||'暂无出库记录')+'</p></div>';
-if(n===4)c='<span class="muted">业务模块</span><h1>更多功能</h1><p class="muted">v1.1.1 共九个模块，演示版开放入库 / 仓库 / 出库三条主线，其余为实机功能。</p><div class="mods">'
- +mods.map(([no,name])=>'<div>'+name+'<small>模块 '+no+'</small></div>').join('')+'</div>'
- +'<div class="card"><h2>效期警示</h2><p class="muted">A-01 已过期禁出 · B-02 临期 '+daysLeft(1)+' 天 · 可用库存低于安全线 20 瓶时触发低库存预警与采购建议。</p></div>'
- +'<button class="cta" onclick="show(5)">看 v1.1.1 实机截图</button>';
+if(n===4){let usable=qty.reduce((a,q,i)=>a+(expired(i)?0:q),0);
+ let detail=[
+  '<h2>工作台</h2><p class="muted">今日概览：可用 '+usable+' 瓶 · 临期 1 批 · 过期 1 批 · 本次流水 '+log.length+' 条。</p><button onclick="show(2)">去仓库</button>',
+  '<h2>标准物质管理</h2><p class="muted">RM-026 气相检定标液 100 mg/L，共 '+qty.length+' 个批次，证书与库位逐批登记。</p><button onclick="show(2)">看批次</button>',
+  '<h2>检定项目管理</h2><p class="muted">在研任务 JD-001 / JD-002，领用时关联任务，批次与任务双向可查。</p><button onclick="show(3)">去领用</button>',
+  '<h2>库存与使用管理</h2><p class="muted">入库验收、检定出库、库存流水三条主线，过期拦截在出库动作内完成。</p><button onclick="show(1)">去入库</button>',
+  '<h2>智能预警中心</h2><p class="muted">🔴 A-01 已过期禁出<br>🟡 B-02 临期 '+daysLeft(1)+' 天<br>'+(usable<20?'🟡 可用库存 '+usable+' 瓶，低于安全线 20':'🟢 可用库存 '+usable+' 瓶，未低库存')+'</p>',
+  '<h2>采购管理</h2><p class="muted">'+(usable<20?'可用库存低于安全线，建议采购 RM-026 气相检定标液 20 瓶。':'库存充足，暂无采购建议；跌破安全线后自动生成。')+'</p>',
+  '<h2>档案与追溯</h2><p class="muted">近五年溯源证书可查。本次流水：<br>'+(log.join('<br>')||'暂无，先去入库或领用一瓶')+'</p>',
+  '<h2>AI 智能助手</h2><p class="muted">问：哪一批今天还能用？<br>答：B-02 临期优先消耗，C-03 正常'+(qty.length>3?'，D-04 已入库可用':'')+'；A-01 已过期禁出。</p>',
+  '<h2>系统管理</h2><p class="muted">演示身份：检定员。实机版按身份开放入库、出库、追溯等权限，操作全程留痕。</p>'];
+ c='<span class="muted">业务模块</span><h1>更多功能</h1><p class="muted">v1.1.1 九个模块均可点开体验，数据与入库 / 仓库 / 出库实时联动。</p><div class="mods">'
+ +mods.map(([no,name],i)=>'<button style="border:1px solid var(--border);background:'+(mod===i?'var(--hover)':'var(--card)')+';border-radius:12px;padding:12px 6px;font-size:13px" onclick="mod=(mod==='+i+'?-1:'+i+');show(4)">'+name+'<small style="display:block;color:var(--muted);font-size:11px;margin-top:2px">模块 '+no+'</small></button>').join('')+'</div>'
+ +(mod>=0?'<div class="card">'+detail[mod]+'</div>':'<div class="card muted">点任意模块查看详情</div>')
+ +'<button class="cta" onclick="show(5)">看 v1.1.1 实机截图</button>'}
 if(n===5)c='<span class="muted">RMMS v1.1.1</span><h1>实机截图</h1><p class="muted">点击图片查看原图。截图中的样例库存独立于本次模拟操作。</p>'
  +names.slice(0,3).map((x,i)=>'<div class="card"><h2>'+x+'</h2>'+[390,1440].map(w=>'<a href="'+codes[i]+w+'.png">'+(w===390?'手机端':'电脑端')+' ↗<img loading="lazy" alt="'+x+'实机截图" src="'+codes[i]+w+'.png" style="max-height:55vh;object-fit:contain"></a>').join('')+'</div>').join('');
 main.innerHTML=c;if(!keep)window.scrollTo(0,0);
